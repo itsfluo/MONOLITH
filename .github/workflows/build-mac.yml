@@ -3,11 +3,13 @@ name: Build macOS DMG (Apple Silicon + Intel)
 on:
   push:
     branches: [ main, master ]
+    paths-ignore:
+      - '**.md'
   workflow_dispatch:
 
 jobs:
   build-mac:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
       FFMPEG_STATIC_TAG: "b6.1.1"
@@ -38,7 +40,6 @@ jobs:
           mv /tmp/ffmpeg-arm64 bin/ffmpeg
           chmod +x bin/ffmpeg
           file bin/ffmpeg
-          ./bin/ffmpeg -version | head -n 2
 
       - name: Package DMG (Apple Silicon arm64)
         run: npx electron-builder --mac dmg --arm64
@@ -51,6 +52,7 @@ jobs:
           mv /tmp/ffmpeg-x64 bin/ffmpeg
           chmod +x bin/ffmpeg
           file bin/ffmpeg
+          ./bin/ffmpeg -version | head -n 2
 
       - name: Package DMG (Intel x64)
         run: npx electron-builder --mac dmg --x64
