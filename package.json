@@ -1,0 +1,76 @@
+{
+  "name": "monolith-macos",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MONOLITH // Beat Visualizer — Standalone macOS Desktop App (Apple Silicon arm64 & Intel x64)",
+  "main": "electron/main.mjs",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "start": "electron .",
+    "make:icns": "bash scripts/make-icns.sh",
+    "dist:arm64": "npm run build && electron-builder --mac dmg --arm64",
+    "dist:x64": "npm run build && electron-builder --mac dmg --x64",
+    "dist:mac": "npm run build && bash scripts/make-icns.sh && electron-builder --mac dmg"
+  },
+  "dependencies": {
+    "@tonejs/midi": "^2.0.28",
+    "express": "^4.21.2",
+    "lucide-react": "^0.475.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.1",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.172.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^35.2.1",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0"
+  },
+  "build": {
+    "appId": "com.monolith.beatvisualizer",
+    "productName": "MONOLITH",
+    "asar": true,
+    "asarUnpack": [
+      "server/**",
+      "dist/**"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "dist/**/*",
+      "server/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "bin/ffmpeg",
+        "to": "bin/ffmpeg"
+      }
+    ],
+    "afterPack": "scripts/after-pack.mjs",
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "assets/icon.icns",
+      "target": [
+        {
+          "target": "dmg"
+        }
+      ],
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "dmg": {
+      "title": "MONOLITH // Beat Visualizer",
+      "artifactName": "MONOLITH-${version}-${arch}.dmg"
+    }
+  }
+}

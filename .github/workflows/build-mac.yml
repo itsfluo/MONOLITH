@@ -1,0 +1,65 @@
+name: Build macOS DMG (Apple Silicon + Intel)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      FFMPEG_STATIC_TAG: "b6.1.1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build frontend bundle (tsc + vite)
+        run: npm run build
+
+      - name: Generate macOS Retina icon (.icns)
+        run: bash scripts/make-icns.sh
+
+      - name: Download static FFmpeg (Apple Silicon arm64)
+        run: |
+          mkdir -p bin
+          curl -fSL "https://github.com/eugeneware/ffmpeg-static/releases/download/${FFMPEG_STATIC_TAG}/ffmpeg-darwin-arm64.gz" -o /tmp/ffmpeg-arm64.gz
+          gunzip -f /tmp/ffmpeg-arm64.gz
+          mv /tmp/ffmpeg-arm64 bin/ffmpeg
+          chmod +x bin/ffmpeg
+          file bin/ffmpeg
+          ./bin/ffmpeg -version | head -n 2
+
+      - name: Package DMG (Apple Silicon arm64)
+        run: npx electron-builder --mac dmg --arm64
+
+      - name: Download static FFmpeg (Intel x64)
+        run: |
+          mkdir -p bin
+          curl -fSL "https://github.com/eugeneware/ffmpeg-static/releases/download/${FFMPEG_STATIC_TAG}/ffmpeg-darwin-x64.gz" -o /tmp/ffmpeg-x64.gz
+          gunzip -f /tmp/ffmpeg-x64.gz
+          mv /tmp/ffmpeg-x64 bin/ffmpeg
+          chmod +x bin/ffmpeg
+          file bin/ffmpeg
+
+      - name: Package DMG (Intel x64)
+        run: npx electron-builder --mac dmg --x64
+
+      - name: Upload macOS DMG artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: MONOLITH-macOS-DMG
+          if-no-files-found: error
+          path: |
+            release/MONOLITH-*-arm64.dmg
+            release/MONOLITH-*-x64.dmg
