@@ -42,7 +42,7 @@ jobs:
           file bin/ffmpeg
 
       - name: Package DMG (Apple Silicon arm64)
-        run: npx electron-builder --mac dmg --arm64
+        run: npx electron-builder --mac dmg --arm64 --publish never
 
       - name: Download static FFmpeg (Intel x64)
         run: |
@@ -55,7 +55,7 @@ jobs:
           ./bin/ffmpeg -version | head -n 2
 
       - name: Package DMG (Intel x64)
-        run: npx electron-builder --mac dmg --x64
+        run: npx electron-builder --mac dmg --x64 --publish never
 
       - name: Upload macOS DMG artifacts
         uses: actions/upload-artifact@v4
